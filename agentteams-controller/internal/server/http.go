@@ -200,6 +200,9 @@ func NewHTTPServer(addr string, deps ServerDeps) *HTTPServer {
 	mux.Handle("POST /api/v1/coordination/events", mw.Authenticate(http.HandlerFunc(s.coordination.PostEvent)))
 	mux.Handle("POST /api/v1/teams/{name}/task-rooms/{roomId}/join-humans", mw.Authenticate(http.HandlerFunc(s.coordination.JoinTaskRoomHumans)))
 	mux.Handle("GET /api/v1/coordination/events/{id}", mw.Authenticate(http.HandlerFunc(s.coordination.GetEvent)))
+	// P9b-2 admission read surface: durable admission state of a single event
+	// (pending / completed / rejected / unknown), zero writes.
+	mux.Handle("GET /api/v1/coordination/events/{id}/admission", mw.Authenticate(http.HandlerFunc(s.coordination.GetEventAdmission)))
 	mux.Handle("POST /api/v1/coordination/events/{id}/phase", mw.Authenticate(http.HandlerFunc(s.coordination.NativePhase)))
 
 	// Container-level telemetry is restricted to administrator/Manager
@@ -513,6 +516,9 @@ func NewHTTPServer(addr string, deps ServerDeps) *HTTPServer {
 		mux.Handle("GET /api/v1/tasks", mw.RequireAuthz(authpkg.ActionList, "project", nil)(http.HandlerFunc(projh.ListTasks)))
 	}
 	mux.Handle("GET /api/v1/projects/{id}/workflow", mw.RequireAuthz(authpkg.ActionGet, "project", projectNameFn)(http.HandlerFunc(projh.GetProjectWorkflow)))
+	// P9b-2 dispatch state read surface: dispatch config + eligible assignees
+	// + queued events + last admission receipt, zero writes.
+	mux.Handle("GET /api/v1/projects/{id}/dispatchState", mw.RequireAuthz(authpkg.ActionGet, "project", projectNameFn)(http.HandlerFunc(projh.GetDispatchState)))
 	// Authoritative project↔room association for UI navigation (read-only;
 	// workbench project→rooms rail, stage 1). ACL mirrors the project GETs.
 	mux.Handle("GET /api/v1/projects/{id}/rooms", mw.RequireAuthz(authpkg.ActionGet, "project", projectNameFn)(http.HandlerFunc(projh.GetProjectRooms)))
