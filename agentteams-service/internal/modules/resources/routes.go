@@ -17,6 +17,8 @@ var Routes = []Route{
 	{Method: "POST", Pattern: "/api/v1/workers"},
 	{Method: "GET", Pattern: "/api/v1/workers"},
 	{Method: "GET", Pattern: "/api/v1/workers/{name}"},
+	// P9b: bounded long-poll activity wait (canary-gated; 404 while disabled).
+	{Method: "GET", Pattern: "/api/v1/workers:waitForChange"},
 	{Method: "PUT", Pattern: "/api/v1/workers/{name}"},
 	{Method: "DELETE", Pattern: "/api/v1/workers/{name}"},
 	{Method: "POST", Pattern: "/internal/v1/workers/status"},

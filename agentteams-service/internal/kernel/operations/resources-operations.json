@@ -147,6 +147,36 @@
       ]
     },
     {
+      "name": "worker.waitForChange",
+      "group": "workers",
+      "method": "GET",
+      "path": "/api/v1/workers:waitForChange",
+      "action": "waitForChange",
+      "kind": "worker",
+      "audit": false,
+      "description": "P9b bounded long-poll: wait until the caller-visible worker rows' version fingerprint differs from since_version (default 30s, max 60s, 250ms poll; ETag/If-None-Match 304; canary env AGENTTEAMS_WAIT_FOR_CHANGE_ENABLED gates the route, 404 while disabled)",
+      "params": [
+        {
+          "name": "since_version",
+          "in": "query",
+          "required": true,
+          "description": "Version fingerprint baseline (sum of visible row versions); response changed=true when the current fingerprint differs"
+        },
+        {
+          "name": "timeout",
+          "in": "query",
+          "required": false,
+          "description": "Wait seconds (default 30, server-side clamped to 60)"
+        },
+        {
+          "name": "team",
+          "in": "query",
+          "required": false,
+          "description": "Filter by team"
+        }
+      ]
+    },
+    {
       "name": "team.list",
       "group": "teams",
       "method": "GET",

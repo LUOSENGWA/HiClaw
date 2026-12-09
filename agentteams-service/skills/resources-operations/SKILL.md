@@ -22,6 +22,7 @@ Regenerate with: go run ./cmd/gen-operations -module resources
 | `worker.list` | GET | `/api/v1/workers` | list/worker | no | List workers |
 | `worker.status` | POST | `/internal/v1/workers/status` | receive/worker | yes | Controller -> service observation writeback: upsert observed worker status rows (shared bearer + RFC3339 timestamp replay window) |
 | `worker.update` | PUT | `/api/v1/workers/{name}` | update/worker | yes | Update the worker spec (proxied to the controller; on 2xx the response spec is mirrored into res.workers) |
+| `worker.waitForChange` | GET | `/api/v1/workers:waitForChange` | waitForChange/worker | no | P9b bounded long-poll: wait until the caller-visible worker rows' version fingerprint differs from since_version (default 30s, max 60s, 250ms poll; ETag/If-None-Match 304; canary env AGENTTEAMS_WAIT_FOR_CHANGE_ENABLED gates the route, 404 while disabled) |
 
 ## Parameters
 
@@ -90,4 +91,10 @@ Regenerate with: go run ./cmd/gen-operations -module resources
 
 - `name` (path) (required) — Worker name
 - `spec` (body) (required) — Worker spec (controller envelope; If-Match / Idempotency-Key honored end to end)
+
+### worker.waitForChange
+
+- `since_version` (query) (required) — Version fingerprint baseline (sum of visible row versions); response changed=true when the current fingerprint differs
+- `timeout` (query) — Wait seconds (default 30, server-side clamped to 60)
+- `team` (query) — Filter by team
 

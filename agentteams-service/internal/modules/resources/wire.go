@@ -19,6 +19,10 @@ func (h *Handler) ListHTTP() http.HandlerFunc { return h.listWorkers }
 // GetHTTP serves GET /api/v1/workers/{name}.
 func (h *Handler) GetHTTP() http.HandlerFunc { return h.getWorker }
 
+// WaitForChangeHTTP serves GET /api/v1/workers:waitForChange (P9b bounded
+// long-poll activity wait; canary-gated, 404 while disabled).
+func (h *Handler) WaitForChangeHTTP() http.HandlerFunc { return h.waitForChange }
+
 // UpdateHTTP serves PUT /api/v1/workers/{name} through the transparent
 // proxy.
 func (p *Proxy) UpdateHTTP() http.HandlerFunc { return p.handleUpdate }
