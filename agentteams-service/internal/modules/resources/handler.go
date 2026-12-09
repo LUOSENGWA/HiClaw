@@ -89,6 +89,8 @@ func (h *Handler) Register(m *http.ServeMux) {
 	m.HandleFunc("POST /api/v1/workers", h.createWorker)
 	m.HandleFunc("GET /api/v1/workers", h.listWorkers)
 	m.HandleFunc("GET /api/v1/workers/{name}", h.getWorker)
+	// P9b: bounded long-poll activity wait (canary-gated; 404 while disabled).
+	m.HandleFunc("GET /api/v1/workers:waitForChange", h.waitForChange)
 	if h.Teams != nil {
 		m.HandleFunc("GET /api/v1/teams", h.listTeams)
 		m.HandleFunc("GET /api/v1/teams/{name}", h.getTeam)

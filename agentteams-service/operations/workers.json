@@ -192,6 +192,63 @@
         "status": 200,
         "schema": "WorkerResponse"
       }
+    },
+    "workers.waitForChange": {
+      "http": {
+        "method": "GET",
+        "path": "/api/v1/workers:waitForChange"
+      },
+      "cli": {
+        "command": "agt get workers --wait --since <version> --timeout <s>",
+        "note": "CLI flags ship with P9b-2 (controller-side agt); service API available now"
+      },
+      "skill": "worker.waitForChange",
+      "auth": {
+        "note": "identical to workers.list: caller-scoped visible rows only; worker role 403"
+      },
+      "canary": {
+        "env": "AGENTTEAMS_WAIT_FOR_CHANGE_ENABLED",
+        "default": "off",
+        "offStatus": 404,
+        "note": "read at request time; flip without restart"
+      },
+      "query": {
+        "since_version": {
+          "type": "int64",
+          "required": true,
+          "note": "sum of the Version counters of the caller-visible workers captured from the last list (first call = 0)"
+        },
+        "timeout": {
+          "type": "int",
+          "default": 30,
+          "max": 60,
+          "note": "seconds; server-side clamp to 60"
+        },
+        "team": {
+          "type": "string"
+        }
+      },
+      "polling": {
+        "intervalMs": 250,
+        "mode": "short-poll of store fingerprint",
+        "maxDurationS": 60
+      },
+      "idempotent": true,
+      "sideEffects": "none",
+      "etag": {
+        "strong": "sha256(body)[:16] hex",
+        "notModified": 304,
+        "vary": "Authorization"
+      },
+      "response": {
+        "status": 200,
+        "schema": "WaitForChangeResponse"
+      },
+      "responseSemantics": {
+        "changed": "200 {changed:true, workers:[...], version:<new sum>, timed_out:false} when fingerprint moved past since_version",
+        "timeout": "200 {changed:false, workers:[...], version:<current sum>, timed_out:true} at deadline",
+        "notModified": "304 on timeout path when If-None-Match matches the timeout-snapshot ETag"
+      }
     }
   },
   "proxyRoutes": {
@@ -223,13 +280,14 @@
     "not_found": 404,
     "already_exists": 409,
     "internal": 500,
-    "upstream_unavailable": 502
+    "upstream_unavailable": 502,
+    "disabled_canary": 404
   },
   "schemas": {
     "WorkerResponse": {
-      "fields": 43,
+      "fields": 44,
       "source": "agentteams-controller/internal/server/types.go:92-146 @71dc233a2",
-      "note": "port/domain are nested under exposedPorts[]; the count of 45 is a documentation bug"
+      "note": "port/domain are nested under exposedPorts[]; the count of 45 is a documentation bug; P9b adds activity (object, always present) = 44 top-level fields"
     },
     "WorkerSpecView": {
       "fields": 27,
@@ -255,6 +313,27 @@
         "total": "int"
       },
       "note": "workers is [] (never null); total = visible row count"
+    },
+    "WorkerActivity": {
+      "source": "agentteams-service/internal/modules/resources/activity.go (P9b-1)",
+      "fields": 6,
+      "stateEnum": [
+        "running",
+        "idle",
+        "waiting_for_change",
+        "sleeping",
+        "stopped"
+      ],
+      "v1Note": "waiting_for_change reserved (not yet derivable from row data); currentTaskUid/currentEventId null in v1 (task/event cross-reference ships with notification wiring)"
+    },
+    "WaitForChangeResponse": {
+      "shape": {
+        "changed": "bool",
+        "workers": "[]WorkerResponse",
+        "version": "int64",
+        "timed_out": "bool"
+      },
+      "note": "version = sum of visible rows' Version counters (fingerprint); store as next since_version"
     }
   }
 }

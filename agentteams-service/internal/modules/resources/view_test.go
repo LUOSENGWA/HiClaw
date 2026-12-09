@@ -10,7 +10,7 @@ import (
 	"github.com/agentscope-ai/AgentTeams/agentteams-service/internal/kernel/identity"
 )
 
-// TestStructFieldCounts pins the frozen counts (types.go): 43
+// TestStructFieldCounts pins the frozen counts: 44
 // top-level WorkerResponse fields (the documented "45" wrongly counted the nested
 // port/domain), a 27-field spec view, a 12-field status view and their
 // 35-field union.
@@ -20,7 +20,7 @@ func TestStructFieldCounts(t *testing.T) {
 		typ  reflect.Type
 		want int
 	}{
-		{"WorkerResponse", reflect.TypeOf(WorkerResponse{}), 43},
+		{"WorkerResponse", reflect.TypeOf(WorkerResponse{}), 44},
 		{"WorkerSpecView", reflect.TypeOf(WorkerSpecView{}), 27},
 		{"WorkerStatusView", reflect.TypeOf(WorkerStatusView{}), 12},
 		{"WorkerSpecStatusView", reflect.TypeOf(WorkerSpecStatusView{}), 35},
@@ -80,11 +80,12 @@ func fullResponse() WorkerResponse {
 		ExposedPorts:                 []ExposedPortInfo{{Port: 8080, Domain: "w1.example.com"}},
 		Team:                         "team-a",
 		Role:                         "team_leader",
+		Activity:                     &Activity{State: ActivityStateIdle, Since: "2026-01-02T03:04:05.123456Z", LastSeen: "2026-01-02T03:04:05.123456Z", Version: 2},
 	}
 }
 
 func TestWorkerResponseJSONGolden(t *testing.T) {
-	want := `{"envEditable":true,"env":{"FOO":"bar"},"name":"w1","workerName":"Worker One","phase":"Ready","containerManaged":true,"state":"Running","model":"qwen3","modelProvider":"apig-qwen","subagentModel":"qwen3-mini","llmStreamFirstContentTimeout":"1s","llmStreamIdleTimeout":"2s","llmMaxRetries":"3","llmBackoffBase":"1ms","llmBackoffCap":"2ms","llmMaxConcurrent":"4","llmMaxQpm":"5","llmRateLimitPause":"6ms","llmRateLimitJitter":"7ms","llmAcquireTimeout":"8s","runtime":"copaw","runtimeDeprecated":true,"image":"img:1","identity":"id","soul":"soul","agents":"agents","skills":["s1","s2"],"mcpServers":[{"name":"mcp1","url":"https://mcp.example.com/mcp","transport":"http"}],"package":"pkg","backendRuntime":"sandbox","channelPolicy":{"groupAllowExtra":["@a:b"]},"containerState":"running","matrixUserID":"@w1:mtx","roomID":"!room:mtx","message":"ok","lastActiveAt":"2026-01-02T03:04:05.123456Z","agentStatus":"idle","runningTaskCount":3,"lastRunAt":"2026-01-02T04:05:06Z","lastFinishAt":"2026-01-02T05:06:07.5Z","exposedPorts":[{"port":8080,"domain":"w1.example.com"}],"team":"team-a","role":"team_leader"}`
+	want := `{"envEditable":true,"env":{"FOO":"bar"},"name":"w1","workerName":"Worker One","phase":"Ready","containerManaged":true,"state":"Running","model":"qwen3","modelProvider":"apig-qwen","subagentModel":"qwen3-mini","llmStreamFirstContentTimeout":"1s","llmStreamIdleTimeout":"2s","llmMaxRetries":"3","llmBackoffBase":"1ms","llmBackoffCap":"2ms","llmMaxConcurrent":"4","llmMaxQpm":"5","llmRateLimitPause":"6ms","llmRateLimitJitter":"7ms","llmAcquireTimeout":"8s","runtime":"copaw","runtimeDeprecated":true,"image":"img:1","identity":"id","soul":"soul","agents":"agents","skills":["s1","s2"],"mcpServers":[{"name":"mcp1","url":"https://mcp.example.com/mcp","transport":"http"}],"package":"pkg","backendRuntime":"sandbox","channelPolicy":{"groupAllowExtra":["@a:b"]},"containerState":"running","matrixUserID":"@w1:mtx","roomID":"!room:mtx","message":"ok","lastActiveAt":"2026-01-02T03:04:05.123456Z","agentStatus":"idle","runningTaskCount":3,"lastRunAt":"2026-01-02T04:05:06Z","lastFinishAt":"2026-01-02T05:06:07.5Z","exposedPorts":[{"port":8080,"domain":"w1.example.com"}],"team":"team-a","role":"team_leader","activity":{"state":"idle","since":"2026-01-02T03:04:05.123456Z","lastSeen":"2026-01-02T03:04:05.123456Z","version":2}}`
 	got, err := json.Marshal(fullResponse())
 	if err != nil {
 		t.Fatalf("marshal: %v", err)

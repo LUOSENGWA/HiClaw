@@ -75,6 +75,8 @@ type WorkerResponse struct {
 	ExposedPorts     []ExposedPortInfo `json:"exposedPorts,omitempty"`
 	Team             string            `json:"team,omitempty"`
 	Role             string            `json:"role,omitempty"`
+	// Activity is the P9b derived activity read model (additive field, backward compatible).
+	Activity *Activity `json:"activity,omitempty"`
 }
 
 // ExposedPortInfo mirrors agentteams-controller types.go:148-151.
@@ -219,6 +221,7 @@ func (w *Worker) Response(caller *identity.Identity) WorkerResponse {
 		state = "Running"
 	}
 
+	act := DeriveActivity(w)
 	resp := WorkerResponse{
 		EnvEditable:                  canManageEnv,
 		Name:                         w.Name,
@@ -268,6 +271,7 @@ func (w *Worker) Response(caller *identity.Identity) WorkerResponse {
 		ExposedPorts: nil,
 		Team:         w.EffectiveTeam(),
 		Role:         w.MemberRole,
+		Activity:     &act,
 	}
 	if canManageEnv {
 		resp.Env = w.Env
