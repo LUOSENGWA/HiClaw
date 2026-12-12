@@ -506,6 +506,13 @@ func ReconcileMemberConfig(ctx context.Context, d MemberDeps, m MemberContext, s
 }
 
 func deployMemberRuntimeConfig(ctx context.Context, d MemberDeps, m MemberContext, state *MemberState, runtime, aiGatewayURL string) error {
+	// Per-worker gateway override written by the member config surface (model.baseUrl).
+	// The projection must keep it across reconciles, otherwise the surface write is lost.
+	if m.Owner != nil {
+		if override := strings.TrimSpace(m.Owner.GetAnnotations()[v1beta1.AnnotationModelGatewayURL]); override != "" {
+			aiGatewayURL = override
+		}
+	}
 	var matrixAccessToken, gatewayKey string
 	skillRegistryURL, skillRegistryAuthType := runtimeSkillRegistryConfig(d, m, state)
 	tracing, err := observability.ReadRuntimeSettings(ctx, d.ObservabilityReader, m.Namespace)
